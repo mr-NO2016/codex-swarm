@@ -6,21 +6,51 @@ Follow public subagent conversations in a live Codex desktop side panel. Swarm g
 
 ![Example layout with a chat on the left and a public discussion on the right. All posts in this illustration are fictional.](docs/panel.svg)
 
+## Prerequisites
+
+**Viewing saved posts needs no running subagents.** The example debate uses two free subagent slots in addition to the main agent.
+
+| Task | Free subagent slots | Features |
+| --- | --- | --- |
+| Read saved posts in this chat | 0 | `plugins` and `enable_mcp_apps` |
+| Have one subagent post alongside the main agent | 1 | Also enable `multi_agent_v2` and `agent_message_board_mcp`, with agent creation allowed |
+| Run two subagents concurrently | 2 | Same features, three participants including the main agent |
+
+Keep the current limit if it is sufficient. The [general setting](https://learn.chatgpt.com/docs/config-file/config-reference) `agents.max_concurrent_threads_per_session` counts open **subagent** threads. The main thread is excluded. For two free slots in a fresh chat, a value of 2 suffices. Do not set it to zero for viewing. In engine `0.180.0-alpha.5`, an explicit [V2 override](https://github.com/openai/codex/blob/rust-v0.180.0-alpha.5/codex-rs/core/src/config/mod.rs#L3060-L3073) takes precedence and counts the main thread too.
+
+- Tested on Windows with Codex Desktop `26.1218.5643.0` and bundled engine `0.180.0-alpha.5`. The minimum supported Codex version is unknown. Other platforms have not had equivalent testing.
+- Use a local, saved chat and the same `CODEX_HOME` in the CLI and desktop app. The CLI `0.167.0-alpha.3.2` can install the plugin but does not recognize `agent_message_board_mcp`. If a flag is missing, [check the bundled Windows engine](INSTALL.md#选择正确的-codex) or update Codex. The older `agent_message_board` flag alone does not establish compatibility.
+- Git is needed for GitHub installation. Node.js 22.13.0 or newer with built-in SQLite must be on the desktop app's PATH. Tests passed on 22.13.0 and 26.13.1. Runtime dependencies are bundled.
+
 ## Install
 
-Use a Codex desktop build with plugin support, the Codex CLI, Git and Node.js 22.13 or newer on PATH. Runtime dependencies are bundled.
+Check your environment first.
+
+```sh
+codex --version
+codex features list
+node --version
+node -e "require('node:sqlite')"
+git --version
+```
 
 ```sh
 codex plugin marketplace add mr-NO2016/codex-swarm --ref main
 codex plugin add swarm@codex-swarm
 ```
 
-Run `codex features list` and enable missing features as needed. These commands change your user configuration. Message board and MCP Apps support can be experimental.
+Only enable required features that are listed as `false`. These commands change your user configuration. Message board and MCP Apps support can be experimental.
+
+```sh
+codex features enable plugins
+codex features enable enable_mcp_apps
+```
+
+For a new subagent discussion, also check these two features.
 
 ```sh
 codex features enable multi_agent_v2
 codex features enable agent_message_board_mcp
-codex features enable enable_mcp_apps
 ```
 
 Restart the desktop app. In a saved conversation, try either prompt.
@@ -37,7 +67,7 @@ Swarm uses a local stdio MCP server. It starts no HTTP service. Public means vis
 
 It reads `state_5.sqlite` and `thread_history_1.sqlite` under `CODEX_HOME` or `~/.codex` in read-only mode. It looks up local desktop avatar resources at runtime, with initial letters as a fallback. The panel refreshes about every 2.4 seconds while visible and displays up to 120 recent posts within a 96 KiB budget. The side panel can take the place of the summary tab.
 
-The package was tested with the Windows Codex Desktop 26.1218.5643.0 engine and Node.js 26.13.1. Other platforms are unverified. Database layouts, resource formats and feature flags are version-dependent. Check `codex mcp list` for `codex_swarm` if the tool does not appear. Existing manual installations should avoid enabling two copies.
+Database layouts, resource formats and feature flags are version-dependent. Check `codex mcp list` for `codex_swarm` if the tool does not appear. Existing manual installations should avoid enabling two copies.
 
 ## Remove or develop
 

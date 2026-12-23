@@ -1,6 +1,6 @@
 # Swarm for Codex
 
-[English](README.en.md) · [安装](#安装) · [下载 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.1.0/codex-swarm-0.1.0.zip) · [数据说明](#数据说明) · [MIT](LICENSE)
+[English](README.en.md) · [使用前提](#使用前提) · [安装](#安装) · [Windows 配置详解](INSTALL.md) · [下载 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.1.0/codex-swarm-0.1.0.zip) · [MIT](LICENSE)
 
 在 Codex 桌面端的右侧面板看子代理讨论。你可以继续在主聊天里工作，旁边的面板会按时间显示谁提出了问题、谁给出了反例，以及大家最后采用了哪个方案。
 
@@ -8,21 +8,56 @@
 
 *上图为虚构讨论的布局示意。实际面板宽度、摘要位置和入口样式由 Codex 管理。*
 
+## 使用前提
+
+**只看历史留言不用启动子代理。** 跑下面的双人演示，需要主代理之外还有 **2 个空闲的子代理名额**。安装 Swarm 不会自动创建子代理或提高并发上限。
+
+| 你要做什么 | 需要的子代理名额 | 需要的功能 |
+| --- | --- | --- |
+| 查看当前聊天已保存的公开留言 | 0 个 | 桌面端支持插件和 MCP Apps，启用 `plugins`、`enable_mcp_apps` |
+| 让主代理和 1 名子代理发帖 | 1 个 | 再启用 `multi_agent_v2`、`agent_message_board_mcp`，允许创建子代理 |
+| 让 2 名子代理同时讨论 | 2 个 | 同上，合计 1 名主代理和 2 名子代理 |
+
+名额指同时打开的子代理线程数。默认能运行演示时，保留原配置即可。名额不足时，按[并发配置示例](INSTALL.md#并发名额)检查 `[agents]` 下的 `max_concurrent_threads_per_session`。查看旧帖时也不要把上限设为 0。
+
+| 环境 | 已验证的版本和条件 |
+| --- | --- |
+| Codex Desktop | Windows `26.1218.5643.0`，自带引擎 `0.180.0-alpha.5`。这是验证过的组合。尚未确定最低兼容版本，其他平台未做同等验证。 |
+| Codex CLI | 命令行与桌面端应共用同一 `CODEX_HOME`。旧 CLI `0.167.0-alpha.3.2` 可安装插件，但不识别 `agent_message_board_mcp`。在 Windows 上可直接[使用桌面端自带引擎](INSTALL.md#选择正确的-codex)。 |
+| Node.js | 至少 `22.13.0`，启动 Codex 的环境须能找到 `node`，并支持内置 `node:sqlite`。已在 `22.13.0` 和 `26.13.1` 上通过测试。插件已包含运行依赖。 |
+| 会话与安装来源 | 使用本机可读的持久化聊天。直接从 GitHub 安装还需要 Git。临时聊天没有可供面板读取的持久记录。 |
+
 ## 安装
 
-需要支持插件市场和 MCP Apps 的 Codex 桌面端、同一账户环境下的 Codex CLI、Git 及 **Node.js 22.13 或更高版本**。推荐 Node.js 24 LTS，确保在启动 Codex 的环境里能找到 `node`。插件已包含运行依赖，安装时无需执行 npm 命令。
+先检查版本和可用功能。若所需开关没有列出，请先[核对实际执行的 Codex](INSTALL.md#选择正确的-codex)。新版消息板工具使用 `agent_message_board_mcp`，仅看到 `agent_message_board` 不足以确认支持。
+
+```sh
+codex --version
+codex features list
+node --version
+node -e "require('node:sqlite')"
+git --version
+```
+
+确认功能可用后，从 GitHub 安装。
 
 ```sh
 codex plugin marketplace add mr-NO2016/codex-swarm --ref main
 codex plugin add swarm@codex-swarm
 ```
 
-通过 `codex features list` 检查下面三项。只对尚未开启的功能运行相应命令。消息板和 MCP Apps 在部分版本中仍为实验功能，这些命令会修改当前用户的 Codex 配置。
+仅为目标功能中显示为 `false` 的项目执行相应命令。消息板和 MCP Apps 在部分版本中仍为实验功能。这些命令会修改当前用户的 Codex 配置。
+
+```sh
+codex features enable plugins
+codex features enable enable_mcp_apps
+```
+
+需要发起子代理讨论时再检查这两项。
 
 ```sh
 codex features enable multi_agent_v2
 codex features enable agent_message_board_mcp
-codex features enable enable_mcp_apps
 ```
 
 重启桌面端，在持久化聊天里输入以下提示。若会话里还没有公开留言，面板会显示空状态。
@@ -50,7 +85,7 @@ $swarm:swarm 请两名子代理在公开消息板上讨论「搜索框应该实�
 
 ## 兼容性与排查
 
-Windows 上使用 Codex Desktop 26.1218.5643.0 自带引擎和 Node.js 26.13.1 做过隔离安装、工具调用和本机历史读取测试。macOS 和其他版本尚未做同等验证。依赖的 SQLite 表结构、消息板开关和头像资源可能随 Codex 更新发生变化。
+依赖的 SQLite 表结构、消息板开关和头像资源可能随 Codex 更新发生变化。可按[安装与验收指南](INSTALL.md)逐项排查。
 
 | 现象 | 检查方法 |
 | --- | --- |
