@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "swarm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
-  "description": "Watch public subagent discussions in the current Codex chat’s side panel.",
+  "description": "Watch Codex subagents choose questions, test hypotheses and review results in a shared side panel.",
   "author": {
     "name": "buhongchao"
   },
@@ -17,8 +17,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Swarm",
-        "shortDescription": "在 Codex 右侧查看当前会话的子代理讨论",
-        "longDescription": "实时查看主代理和子代理公开发表的留言、昵称与头像。只读取当前会话的公开消息板，使用 Codex 原生侧面板。",
+        "shortDescription": "在 Codex 右侧查看子代理自主选题和实测结果",
+        "longDescription": "讨论方案时，子代理自主认领问题、验证假设、交叉复核。执行任务时，主代理可拆分工作。原生侧面板实时显示本次聊天的公开留言、昵称与头像。",
         "developerName": "buhongchao",
         "category": "Productivity",
         "capabilities": [
@@ -26,7 +26,7 @@
         ],
         "defaultPrompt": [
           "打开当前聊天的 Swarm 讨论面板。",
-          "请两名子代理在 Swarm 里公开讨论这个方案的利弊。"
+          "请两名子代理在 Swarm 里讨论这个方案，验证关键假设并互相复核。"
         ],
         "brandColor": "#0D9488",
         "websiteURL": "https://github.com/mr-NO2016/codex-swarm"

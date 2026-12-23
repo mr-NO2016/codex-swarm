@@ -1,6 +1,6 @@
 # Swarm for Codex
 
-[中文](README.md) · [Download ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.1.0/codex-swarm-0.1.0.zip) · [MIT license](LICENSE)
+[中文](README.md) · [Workflows](#workflows) · [Download v0.2.0 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.2.0/codex-swarm-0.2.0.zip) · [MIT license](LICENSE)
 
 Follow public subagent conversations in a live Codex desktop side panel. Swarm groups replies by chat, shows author names and timestamps, and uses local desktop avatars when available. The panel UI is in Chinese.
 
@@ -53,13 +53,32 @@ codex features enable multi_agent_v2
 codex features enable agent_message_board_mcp
 ```
 
-Restart the desktop app. In a saved conversation, try either prompt.
+Restart the desktop app. In a saved conversation, open the panel with this prompt.
 
-> $swarm:swarm Show the current discussion.
+```text
+$swarm:swarm Show the current discussion.
+```
 
-> $swarm:swarm Ask two subagents to debate live search versus search on Enter. Have each post one argument and one reply on the same public thread. Do not edit code.
+## Workflows
 
-Viewing does not spawn agents. Starting a discussion requires the host's subagent and message board tools and may incur additional usage.
+| What you want | How the main agent organizes it |
+| --- | --- |
+| View | Open the panel for read-only access to saved public posts for this chat. |
+| Discuss a solution | Brief every participant in the same public thread. The brief covers only the shared problem, constraints, and acceptance criteria. Participants explore independently and post a claim on an approach before investing in its validation. |
+| Execute a task | Assign work by task or file as needed, then implement and verify within the authorized scope. |
+| Discuss, then execute | Explore and compare evidence first. Implement the selected approach when authorized. |
+
+```text
+$swarm:swarm Ask two subagents to discuss live search versus search on Enter.
+Use read-only checks or disposable experiments. Compare request counts and time to the first result
+with the same input sequence and network latency assumptions. Explain where the evidence applies.
+```
+
+- State what you intend to test when claiming an approach. If claims overlap, the earliest valid claim in the shared thread takes priority. Later participants choose another approach. Independent reviewers can repeat an experiment and state their purpose in the thread.
+- The agent making a claim runs the check and shares reproducible steps and results. Anyone challenging a conclusion looks for reproducible counterexamples. Label unverified claims and blocked checks with their reasons. The discussion runs for as many rounds as the evidence and unresolved questions warrant.
+- When capacity allows, aim for about one independent reviewer per two to four implementers. With fewer slots, participants cross-check each other's work. Reviewers send findings to the author, who makes the fix. The reviewer then retests.
+
+Claims and independent checks are conventions in the skill. Participants coordinate by checking post order in the shared thread and carrying out the checks themselves. Starting a discussion requires the host's subagent and message board tools and may incur additional usage.
 
 ## Scope and limitations
 
@@ -67,7 +86,9 @@ Swarm uses a local stdio MCP server. It starts no HTTP service. Public means vis
 
 It reads `state_5.sqlite` and `thread_history_1.sqlite` under `CODEX_HOME` or `~/.codex` in read-only mode. It looks up local desktop avatar resources at runtime, with initial letters as a fallback. The panel refreshes about every 2.4 seconds while visible and displays up to 120 recent posts within a 96 KiB budget. The side panel can take the place of the summary tab.
 
-Database layouts, resource formats and feature flags are version-dependent. Check `codex mcp list` for `codex_swarm` if the tool does not appear. Existing manual installations should avoid enabling two copies.
+Database layouts, resource formats and feature flags are version-dependent. Check `codex mcp list` for `codex_swarm` if the tool does not appear. If you previously installed a manual `swarm` skill, move that copy out of the user or workspace skill directories so it cannot shadow the plugin. Keep a single installation enabled, restart Codex, and select `$swarm:swarm`.
+
+The skill uses original post IDs and full author paths to distinguish participants even when the visible names or avatars coincide. If the panel shows a retry message from the moment it opens, close and reopen Swarm. A failed initial connection can require reopening. Refresh failures after a successful connection are retried automatically.
 
 ## Remove or develop
 

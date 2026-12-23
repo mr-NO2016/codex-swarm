@@ -1,6 +1,6 @@
-# 安装 Swarm 0.1.0
+# 安装 Swarm 0.2.0
 
-**看历史留言需要 0 个运行中的子代理。两名子代理同时讨论，需要 2 个空闲名额。** 使用本机持久化聊天，确认 Codex 桌面端和命令行使用同一个 `CODEX_HOME`。若已有同名手动安装版本，避免同时启用两套服务。
+**看历史留言需要 0 个运行中的子代理。两名子代理同时讨论，需要 2 个空闲名额。** 使用本机持久化聊天，确认 Codex 桌面端和命令行使用同一个 `CODEX_HOME`。已有手动安装时，先检查[旧技能是否仍在生效](#更新现有安装)。
 
 ## 选择正确的 Codex
 
@@ -82,18 +82,29 @@ max_concurrent_threads_per_session = 2
 
 **从 ZIP 安装**
 
-将 `codex-swarm-0.1.0.zip` 解压到准备长期保留的目录，保留 `.agents` 文件夹。切换到同时包含 `.agents` 和 `plugins` 的目录后执行以下命令。
+下载并解压 `codex-swarm-0.2.0.zip` 到准备长期保留的目录，保留 `.agents` 文件夹。切换到同时包含 `.agents` 和 `plugins` 的目录后执行以下命令。[下载 v0.2.0 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.2.0/codex-swarm-0.2.0.zip)
 
 ```powershell
 & $engine plugin marketplace add .
 & $engine plugin add swarm@codex-swarm
 ```
 
+## 更新现有安装
+
+从 GitHub 的 `main` 分支安装时，在使用同一 Codex 主目录的 PowerShell 中刷新市场并安装新版。固定在旧标签的市场或本地 ZIP 不会跟随 `main` 更新。
+
+```powershell
+& $engine plugin marketplace upgrade codex-swarm
+& $engine plugin add swarm@codex-swarm
+```
+
+如果以前把 `swarm` 手动放进用户或工作区的技能目录，先将旧副本移出技能搜索目录，以免覆盖新版技能说明。只启用一种安装方式。重启 Codex，在聊天中明确调用插件提供的 `$swarm:swarm`。
+
 ## 验收
 
 1. 用 `& $engine plugin list` 检查 `swarm@codex-swarm`，用 `& $engine mcp list` 检查 `codex_swarm`。重新打开桌面端，在持久化聊天中选择 Swarm 技能。
 2. 输入 `$swarm:swarm 打开讨论面板`。首次没有留言时，右侧面板显示空状态属于正常现象。插件只读查询本机 `state_5.sqlite`、`thread_history_1.sqlite` 中当前会话及其子代理的公开发帖记录。
-3. 若要验证发帖，再输入 `请两名子代理在同一公开消息板帖子讨论实时搜索与回车搜索，各发一条并互相回应一次，不改代码。` 等待两个不同作者出现。这一步会使用模型额度。
+3. 若要验证讨论，用 README 中的搜索框示例，确认同一个公开线程里出现两名子代理的认领与后续回帖，有实证结果，暂缺证据时也能看到具体原因。这一步会使用模型额度。[协作方式与测试提示](README.md#协作方式)
 4. 如果能打开面板却没有新帖，请确认当前聊天能调用 `codex_message_board` 的 `create_channel`、`post`、`list_threads`、`read_thread`。只有带成功回执的公开帖子会显示，普通子代理输出和私聊不会显示。若开关已启用但仍无工具，请核对版本、账户环境和组织策略。
 
 ## 移除

@@ -20,7 +20,8 @@ test('only the host thread selects the live public feed and the desktop reuses i
   db.thread(child, { parent: root, agentPath: '/root/design', nickname: 'A' });
   db.thread(other);
   db.item(other, fixtures.post('unrelated'));
-  const client = new Client({ name: 'swarm-test', version: '0.1.0' });
+  const plugin = JSON.parse(read('../plugin.json'));
+  const client = new Client({ name: 'swarm-test', version: plugin.version });
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
@@ -29,6 +30,7 @@ test('only the host thread selects the live public feed and the desktop reuses i
     })
   );
   try {
+    assert.equal(client.getServerVersion().version, plugin.version);
     const { tools } = await client.listTools();
     const show = tools.find((t) => t.name === 'show_discussion');
     assert.deepEqual(show._meta['openai/ui'].entrypoints, [{ type: 'thread' }]);

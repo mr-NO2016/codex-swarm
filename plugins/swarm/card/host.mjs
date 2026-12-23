@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import source from '../source.cjs';
 import avatars from './avatars.cjs';
 
-const server = new McpServer({ name: 'codex_swarm', version: '0.1.0', title: 'Swarm' });
+const server = new McpServer({ name: 'codex_swarm', version: '0.2.0', title: 'Swarm' });
 const uri = 'ui://codex-swarm/panel.html';
 const annotations = {
   readOnlyHint: true,

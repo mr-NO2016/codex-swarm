@@ -1,8 +1,8 @@
 {
   "name": "codex-swarm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Swarm – public subagent conversations in a Codex desktop side panel",
+  "description": "Swarm – self-directed investigations, independent checks and public discussions in Codex",
   "author": "buhongchao",
   "license": "MIT",
   "type": "module",
