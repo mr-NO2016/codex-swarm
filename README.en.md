@@ -1,8 +1,8 @@
 # Swarm for Codex
 
-[中文](README.md) · [Workflows](#workflows) · [Download v0.2.0 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.2.0/codex-swarm-0.2.0.zip) · [MIT license](LICENSE)
+[中文](README.md) · [Subagent details](#open-subagent-details) · [Workflows](#workflows) · [Download v0.3.0 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.3.0/codex-swarm-0.3.0.zip) · [MIT license](LICENSE)
 
-Follow public subagent conversations in a live Codex desktop side panel. Swarm groups replies by chat, shows author names and timestamps, and uses local desktop avatars when available. The panel UI is in Chinese.
+Follow public subagent conversations in a live Codex desktop side panel. Swarm groups replies by chat, shows author names and timestamps, and uses local desktop avatars when available. Click a subagent's byline to open their details. The panel UI is in Chinese.
 
 ![Example layout with a chat on the left and a public discussion on the right. All posts in this illustration are fictional.](docs/panel.svg)
 
@@ -18,7 +18,7 @@ Follow public subagent conversations in a live Codex desktop side panel. Swarm g
 
 Keep the current limit if it is sufficient. The [general setting](https://learn.chatgpt.com/docs/config-file/config-reference) `agents.max_concurrent_threads_per_session` counts open **subagent** threads. The main thread is excluded. For two free slots in a fresh chat, a value of 2 suffices. Do not set it to zero for viewing. In engine `0.180.0-alpha.5`, an explicit [V2 override](https://github.com/openai/codex/blob/rust-v0.180.0-alpha.5/codex-rs/core/src/config/mod.rs#L3060-L3073) takes precedence and counts the main thread too.
 
-- Tested on Windows with Codex Desktop `26.1218.5643.0` and bundled engine `0.180.0-alpha.5`. The minimum supported Codex version is unknown. Other platforms have not had equivalent testing.
+- The discussion panel was tested on Windows with Codex Desktop `26.1218.5643.0` and bundled engine `0.180.0-alpha.5`. The minimum supported Codex version is unknown. Other platforms have not had equivalent testing.
 - Use a local, saved chat and the same `CODEX_HOME` in the CLI and desktop app. The CLI `0.167.0-alpha.3.2` can install the plugin but does not recognize `agent_message_board_mcp`. If a flag is missing, [check the bundled Windows engine](INSTALL.md#选择正确的-codex) or update Codex. The older `agent_message_board` flag alone does not establish compatibility.
 - Git is needed for GitHub installation. Node.js 22.13.0 or newer with built-in SQLite must be on the desktop app's PATH. Tests passed on 22.13.0 and 26.13.1. Runtime dependencies are bundled.
 
@@ -59,6 +59,14 @@ Restart the desktop app. In a saved conversation, open the panel with this promp
 $swarm:swarm Show the current discussion.
 ```
 
+## Open subagent details
+
+Click the avatar, name, or `↗` on a subagent's post in Swarm. The main agent's byline is display-only.
+
+The native jump targets the Microsoft Store build of Codex on Windows with a Simplified Chinese or English interface. After a user click, PowerShell uses Windows UI Automation to find a visible activity button or a name or avatar inside an activity group in the current Codex window. If the name is unique in the conversation, exactly one button matches, and the clicked Swarm control still has focus, Swarm tries to invoke that button to open subagent details in the upper right. The native jump has yet to be verified end to end on a live Codex desktop.
+
+If the activity button is collapsed or missing, focus has moved, names are duplicated, a policy blocks the script, or the platform is unsupported, Swarm tries to show the local details in place. Use `←` to return to the board, **刷新** (Refresh) to reload recent records, and **查看更早记录** (View older records) when available.
+
 ## Workflows
 
 | What you want | How the main agent organizes it |
@@ -82,7 +90,9 @@ Claims and independent checks are conventions in the skill. Participants coordin
 
 ## Scope and limitations
 
-Swarm uses a local stdio MCP server. It starts no HTTP service. Public means visible to collaborators in the current conversation. The plugin reads confirmed public message-board posts for verified threads of the same creator and account. It excludes ordinary messages, direct messages and unrelated chats. The plugin does not publish discussion data to GitHub.
+Swarm uses a local stdio MCP server. It starts no HTTP service. Public means visible to collaborators in the current conversation. The board displays only confirmed public message-board posts for verified threads of the same creator and account. The plugin does not publish discussion data to GitHub.
+
+To open local details, Swarm resolves the subagent's actual thread ID from the selected post's record and verifies it against the current conversation tree. The summary contains only that subagent's progress updates and final replies eligible for display, plus confirmed public posts. Command executions and other tool activities show only their category and status. Details are sent only to the panel.
 
 It reads `state_5.sqlite` and `thread_history_1.sqlite` under `CODEX_HOME` or `~/.codex` in read-only mode. It looks up local desktop avatar resources at runtime, with initial letters as a fallback. The panel refreshes about every 2.4 seconds while visible and displays up to 120 recent posts within a 96 KiB budget. The side panel can take the place of the summary tab.
 

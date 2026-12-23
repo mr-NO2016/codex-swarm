@@ -5,7 +5,9 @@ import {
   registerAppTool,
   registerAppResource,
   RESOURCE_MIME_TYPE,
+  z,
 } from './sdk.mjs';
+import { registerJump } from './jump.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
@@ -13,7 +15,7 @@ import { createHash } from 'node:crypto';
 import source from '../source.cjs';
 import avatars from './avatars.cjs';
 
-const server = new McpServer({ name: 'codex_swarm', version: '0.2.0', title: 'Swarm' });
+const server = new McpServer({ name: 'codex_swarm', version: '0.3.0', title: 'Swarm' });
 const uri = 'ui://codex-swarm/panel.html';
 const annotations = {
   readOnlyHint: true,
@@ -103,7 +105,7 @@ registerAppTool(
   {
     title: 'Swarm',
     description:
-      'Open the live Swarm side panel for this conversation. Only public discussion posts are shown. Reuse the open panel as new posts arrive. Do not call again to refresh.',
+      'Open the live Swarm board for this conversation. Users can click a public post’s author to view that subagent. Reuse the open panel as new posts arrive. Do not call again to refresh.',
     inputSchema: {},
     annotations,
     _meta: {
@@ -127,6 +129,7 @@ registerAppTool(
   },
   send
 );
+registerJump(server, registerAppTool, z, home, () => (history ??= new source.BoardHistory(home)));
 async function panelResource(resource) {
   const artwork = 'window.swarmArtwork=' + JSON.stringify(avatars.getArtwork());
   const scripts = [artwork, read('card.js'), read('bridge.bundle.js')]

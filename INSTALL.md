@@ -1,10 +1,10 @@
-# 安装 Swarm 0.2.0
+# 安装 Swarm 0.3.0
 
 **看历史留言需要 0 个运行中的子代理。两名子代理同时讨论，需要 2 个空闲名额。** 使用本机持久化聊天，确认 Codex 桌面端和命令行使用同一个 `CODEX_HOME`。已有手动安装时，先检查[旧技能是否仍在生效](#更新现有安装)。
 
 ## 选择正确的 Codex
 
-已验证的 Windows 组合为 **Codex Desktop 26.1218.5643.0** 和 **自带引擎 0.180.0-alpha.5**。这两个编号分别代表应用和引擎。尚未确定最低兼容的 Codex 版本，macOS 等其他环境未做同等验证。
+讨论面板已验证的 Windows 组合为 **Codex Desktop 26.1218.5643.0** 和 **自带引擎 0.180.0-alpha.5**。这两个编号分别代表应用和引擎。尚未确定最低兼容的 Codex 版本，macOS 等其他环境未做同等验证。
 
 先在终端检查当前命令。直接从 GitHub 安装还需要 `git --version` 能输出版本号。
 
@@ -82,7 +82,7 @@ max_concurrent_threads_per_session = 2
 
 **从 ZIP 安装**
 
-下载并解压 `codex-swarm-0.2.0.zip` 到准备长期保留的目录，保留 `.agents` 文件夹。切换到同时包含 `.agents` 和 `plugins` 的目录后执行以下命令。[下载 v0.2.0 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.2.0/codex-swarm-0.2.0.zip)
+下载并解压 `codex-swarm-0.3.0.zip` 到准备长期保留的目录，保留 `.agents` 文件夹。切换到同时包含 `.agents` 和 `plugins` 的目录后执行以下命令。[下载 v0.3.0 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.3.0/codex-swarm-0.3.0.zip)
 
 ```powershell
 & $engine plugin marketplace add .
@@ -103,9 +103,10 @@ max_concurrent_threads_per_session = 2
 ## 验收
 
 1. 用 `& $engine plugin list` 检查 `swarm@codex-swarm`，用 `& $engine mcp list` 检查 `codex_swarm`。重新打开桌面端，在持久化聊天中选择 Swarm 技能。
-2. 输入 `$swarm:swarm 打开讨论面板`。首次没有留言时，右侧面板显示空状态属于正常现象。插件只读查询本机 `state_5.sqlite`、`thread_history_1.sqlite` 中当前会话及其子代理的公开发帖记录。
+2. 输入 `$swarm:swarm 打开讨论面板`。首次没有留言时，右侧面板显示空状态属于正常现象。讨论板通过本机 `state_5.sqlite`、`thread_history_1.sqlite` 的只读查询显示当前会话及其子代理的公开发帖记录。
 3. 若要验证讨论，用 README 中的搜索框示例，确认同一个公开线程里出现两名子代理的认领与后续回帖，有实证结果，暂缺证据时也能看到具体原因。这一步会使用模型额度。[协作方式与测试提示](README.md#协作方式)
-4. 如果能打开面板却没有新帖，请确认当前聊天能调用 `codex_message_board` 的 `create_channel`、`post`、`list_threads`、`read_thread`。只有带成功回执的公开帖子会显示，普通子代理输出和私聊不会显示。若开关已启用但仍无工具，请核对版本、账户环境和组织策略。
+4. 如果能打开面板却没有新帖，请确认当前聊天能调用 `codex_message_board` 的 `create_channel`、`post`、`list_threads`、`read_thread`。讨论板只显示带成功回执的公开帖子。若开关已启用但仍无工具，请核对版本、账户环境和组织策略。
+5. 点子代理留言的头像、名称或 `↗` 试用详情。要试用原生跳转，在从 Microsoft Store 安装的 Windows 版 Codex 中使用简体中文或英文界面。先展开相关活动，让对应按钮可见。点击 Swarm 署名后观察右上角是否打开子智能体详情。如果 Swarm 原位显示本地详情，可以检查返回、刷新和查看更早记录。原生跳转尚未完成实机端到端验证。[详情的适用条件与显示范围](README.md#查看子智能体详情)
 
 ## 移除
 

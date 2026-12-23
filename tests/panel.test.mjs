@@ -35,6 +35,7 @@ test('only the host thread selects the live public feed and the desktop reuses i
     const show = tools.find((t) => t.name === 'show_discussion');
     assert.deepEqual(show._meta['openai/ui'].entrypoints, [{ type: 'thread' }]);
     assert.deepEqual(tools.find((t) => t.name === 'refresh_discussion')._meta.ui.visibility, ['app']);
+    assert.deepEqual(tools.find((t) => t.name === 'open_agent')._meta.ui.visibility, ['app']);
     const {
       contents: [resource],
     } = await client.readResource({ uri: show._meta.ui.resourceUri });
@@ -70,6 +71,24 @@ test('only the host thread selects the live public feed and the desktop reuses i
     assert(!JSON.stringify(after.structuredContent).includes('Synthetic post'));
     assert(!JSON.stringify(after).includes('unrelated'));
     const key = 'openai/widgetSessionId';
+    assert.equal(after._meta.discussion.posts.find(p => p.id === 'reply').agent.threadId, child);
+    db.item(child, {type: 'agentMessage', phase: 'final_answer', text: 'Agent visible result'}, 'agentMessage');
+    db.item(other, {type: 'agentMessage', phase: 'final_answer', text: 'unrelated result'}, 'agentMessage');
+    const args = { postId: 'reply', agentId: child };
+    const opened = await call(root, 'open_agent', args);
+    assert.equal(opened.structuredContent.state, 'detail');
+    assert.equal(opened._meta.agentView.items.at(-1).text, 'Agent visible result');
+    assert.equal(opened._meta.agentView.items[0].kind, 'post');
+    assert(!JSON.stringify(opened).includes('unrelated result'));
+    assert(!JSON.stringify([opened.content, opened.structuredContent]).includes('Agent visible result'));
+    for (const [id, a] of [
+      [root, {...args, agentId: other}], [other, args], [undefined, args],
+      [child, args], [root, {...args, postId: 'first'}],
+    ]) {
+      const bad = await call(id, 'open_agent', a);
+      assert.equal(bad.structuredContent.state, 'unavailable');
+      assert(!bad._meta.agentView.items);
+    }
     assert(before._meta[key]);
     assert.equal(before._meta[key], after._meta[key]);
     assert.equal(after._meta[key], reopened._meta[key]);

@@ -150,6 +150,84 @@ test('associates same-name authors with the thread that actually posted', (t) =>
     posts.map((message) => message.agent.avatarIndex),
     ['editor-1', 'editor-2'].map(avatarIndex)
   );
+  assert.deepEqual(
+    posts.map(({ agent }) => [agent.threadId, agent.canInvoke]),
+    [['editor-1', false], ['editor-2', false]]
+  );
+});
+
+test('revalidates a public post against the current tree before resolving its writer', (t) => {
+  const db = fixture(t);
+  db.thread('current');
+  db.thread('child-thread', { parent: 'current', agentPath: '/root/design_check' });
+  db.thread('other-root');
+  db.thread('other-child', { parent: 'other-root', agentPath: '/root/design_check' });
+  db.thread('foreign-child', { parent: 'current', agentPath: '/root/design_check', account: 'other' });
+  db.item('current', post('discussion'));
+  const reply = post('reply', { channel_name: undefined, thread_id: 'discussion' }, {
+    thread_id: 'discussion',
+    author: '/root/design_check',
+  });
+  db.item('child-thread', reply);
+  db.item('child-thread', reply);
+  db.item('child-thread', { ...post('pending'), status: 'inProgress' });
+  db.item('foreign-child', post('foreign-post', {}, { author: '/root/design_check' }));
+  db.item('other-child', post('other-post', {}, { author: '/root/design_check' }));
+
+  const reader = db.reader();
+  const [mainPost, childPost] = reader.read('current').sessions[0].posts;
+  assert.equal(mainPost.agent, undefined);
+  assert.equal(childPost.threadId, 'discussion');
+  assert.equal(childPost.agent.threadId, 'child-thread');
+  assert.equal(childPost.agent.canInvoke, true);
+  assert.deepEqual(reader.resolveAgent('current', 'reply'), childPost.agent);
+  assert.equal(reader.resolveAgent('child-thread', 'reply'), null);
+  assert.equal(reader.resolveAgent('other-root', 'reply'), null);
+  for (const id of ['discussion', 'child-thread', 'Design check', 'pending', 'foreign-post', 'other-post']) {
+    assert.equal(reader.resolveAgent('current', id), null, id);
+  }
+
+  // A same-name agent counts before it has posted anything.
+  db.thread('silent-child', { parent: 'current', agentPath: '/root/designcheck' });
+  assert.equal(reader.resolveAgent('current', 'reply').canInvoke, false);
+
+  db.history.prepare('DELETE FROM thread_items WHERE thread_id = ?').run('child-thread');
+  assert.equal(reader.resolveAgent('current', 'reply'), null);
+});
+
+test('withholds invocation when the author path is missing, malformed, or conflicts with the receipt', (t) => {
+  const db = fixture(t);
+  db.thread('current');
+  const cases = [
+    ['missing-path', null, '/root/hidden'],
+    ['missing-label', '/root/_', '/root/_'],
+    ['malformed-path', '/root/review/', '/root/review/'],
+    ['different-author', '/root/report', '/root/editor'],
+    ['root-author', '/root/organizer', '/root'],
+  ];
+  for (const [id, agentPath, author] of cases) {
+    db.thread(id, { parent: 'current', agentPath, nickname: id });
+    db.item(id, post(`post-${id}`, {}, { author }));
+  }
+
+  const reader = db.reader();
+  for (const [id] of cases) {
+    const agent = reader.resolveAgent('current', `post-${id}`);
+    assert.equal(agent.threadId, id);
+    assert.equal(agent.canInvoke, false, id);
+  }
+});
+
+test('withholds invocation for a public message ID projected under different writers', (t) => {
+  const db = fixture(t);
+  db.thread('current');
+  db.thread('editor', { parent: 'current', agentPath: '/root/editor' });
+  db.thread('reader', { parent: 'current', agentPath: '/root/reader' });
+  db.item('editor', post('repeated-message', {}, { author: '/root/editor' }));
+  db.item('reader', post('repeated-message', {}, { author: '/root/reader' }));
+
+  const reader = db.reader();
+  assert.equal(reader.resolveAgent('current', 'repeated-message').canInvoke, false);
 });
 
 test('refreshes after append, in-place rebuild, and removal without mutating either database', (t) => {

@@ -1,7 +1,7 @@
 // Author: buhongchao
 import { App, applyHostStyleVariables, applyDocumentTheme } from '@modelcontextprotocol/ext-apps';
 const app = new App(
-  { name: 'codex_swarm', version: '0.2.0' },
+  { name: 'codex_swarm', version: '0.3.0' },
   { availableDisplayModes: ['fullscreen'] },
   { autoResize: false }
 );
@@ -52,7 +52,12 @@ async function poll() {
     schedule();
   }
 }
-app.ontoolresult = receive;
+window.openSwarmAgent = async (args) => {
+  const result = await app.callServerTool({ name: 'open_agent', arguments: args }, { timeout: 12000 });
+  if (result.isError || !result._meta?.agentView) throw new Error('Agent view unavailable');
+  return result._meta.agentView;
+};
+app.ontoolresult = (result) => { if (!result?._meta?.agentView) receive(result); };
 app.onhostcontextchanged = style;
 app.onteardown = async () => {
   stopped = true;

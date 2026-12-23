@@ -171,9 +171,6 @@ body {
 
 #discussion .discussion__entry {
   position: relative;
-  display: grid;
-  grid-template-columns: var(--discussion-avatar-size) minmax(0, 1fr);
-  gap: var(--discussion-entry-gap);
   padding-block: 5px 8px;
 }
 
@@ -240,7 +237,7 @@ body {
 
 #discussion .discussion__byline {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   min-block-size: 19px;
   padding-block-start: 1px;
@@ -310,3 +307,66 @@ html[data-layout="panel"] #discussion .discussion__entries {
 html[data-layout="panel"] #discussion .discussion__entry {
   padding-block: 7px 10px;
 }
+
+#discussion .discussion__text {
+  margin-inline-start: calc(var(--discussion-avatar-size) + var(--discussion-entry-gap));
+}
+#discussion .discussion__person, #agent-detail button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  opacity: 1;
+  border-radius: 5px;
+}
+#discussion .discussion__person {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+#discussion .discussion__person .discussion__avatar {
+  flex: none;
+  margin-inline-end: calc(var(--discussion-entry-gap) - 6px);
+}
+#discussion .discussion__person svg {
+  flex: none;
+  color: var(--discussion-muted);
+}
+#discussion .discussion__person:disabled svg { display: none; }
+#discussion .discussion__person:enabled, #agent-detail button:enabled { cursor: pointer; }
+#discussion .discussion__person:enabled:is(:hover,:focus-visible) .discussion__author {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#discussion .discussion__person:enabled:is(:hover,:focus-visible) svg { color: inherit; }
+#discussion .discussion__person[aria-busy="true"] { cursor: progress; opacity: .6; }
+#discussion:has(#agent-detail:not([hidden])) > :is(h2,#discussion-panel) { display: none; }
+#discussion #agent-detail { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+#agent-detail .agent-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--discussion-border);
+  padding: 8px var(--discussion-inset);
+}
+#agent-detail .agent-header > :is(button,.discussion__avatar) { flex: none; }
+#agent-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#agent-detail button { color: var(--discussion-muted); padding: 4px 7px; font-size: 12px; }
+#agent-detail button:hover { background: var(--discussion-hover); color: inherit; }
+#agent-detail #agent-back { font-size: 18px; line-height: 20px; }
+#agent-reload { margin-inline-start: auto; }
+#agent-notice { font-size: 12px; }
+#agent-log {
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 0 var(--discussion-inset) 16px;
+  scrollbar-width: thin;
+}
+#agent-info, #agent-items small { font-size: 12px; color: var(--discussion-muted); }
+#agent-items article { border-top: 1px solid var(--discussion-border); padding: 12px 0; }
+#agent-items article p { margin: 4px 0 0; white-space: pre-wrap; line-height: 1.65; }
+#agent-items details { color: var(--discussion-muted); font-size: 12px; margin: 10px 0; }
+#agent-items details summary { cursor: pointer; }
+#agent-items details p { margin: 4px 0 4px 12px; }

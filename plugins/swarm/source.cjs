@@ -28,15 +28,26 @@ function present(value) {
 }
 
 function identity(row) {
-  const leaf = (row.agent_path || '')
-    .split('/')
-    .filter((segment) => segment && segment !== 'root')
-    .at(-1);
+  const agentPath = typeof row.agent_path === 'string' ? row.agent_path : '';
+  const segments = agentPath.split('/');
+  const leaf = segments.filter((segment) => segment && segment !== 'root').at(-1);
   const task = (leaf || '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   const label = (task.charAt(0).toUpperCase() + task.slice(1)).slice(0, 96);
   const nickname =
     typeof row.agent_nickname === 'string' ? row.agent_nickname.trim().replace(/^@/, '').slice(0, 96) : '';
-  return { displayName: label || nickname || '子代理', nickname, avatarIndex: avatarIndex(row.id) };
+  const displayName = label || nickname || '子代理';
+  const roles = segments.slice(2);
+  const validPath =
+    label &&
+    segments[0] === '' &&
+    segments[1] === 'root' &&
+    roles.length > 0 &&
+    roles.every((role) => role && !/\s/.test(role) && !['root', '.', '..'].includes(role));
+  return {
+    profile: { displayName, nickname, avatarIndex: avatarIndex(row.id), threadId: row.id },
+    normalizedName: displayName.toLowerCase().replace(/\s+/g, ''),
+    path: validPath ? agentPath : null,
+  };
 }
 
 function publicPost(item) {
@@ -203,14 +214,37 @@ class BoardHistory {
     const root = candidates.find((row) => row.id === rootId);
     if (!root) return snapshot(null, posts);
 
+    const agents = new Map();
+    const nameCounts = new Map();
+    for (const row of candidates) {
+      if (row.id === rootId) continue;
+      const agent = identity(row);
+      agents.set(row.id, agent);
+      const name = agent.normalizedName;
+      nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+    }
+
     // Each refresh sees a single history snapshot, including in-place projection rebuilds.
     this.#history.exec('BEGIN');
     try {
       for (const row of candidates) {
+        const agent = agents.get(row.id);
         for (const { item_json } of this.#calls.iterate(row.id)) {
           const post = publicPost(JSON.parse(item_json));
-          if (!post || posts.has(post.id)) continue;
-          if (row.id !== rootId) post.agent = identity(row);
+          if (!post) continue;
+          const existing = posts.get(post.id);
+          if (existing) {
+            if (existing.agent && (existing.agent.threadId !== row.id || existing.author !== post.author)) {
+              existing.agent.canInvoke = false;
+            }
+            continue;
+          }
+          if (agent) {
+            post.agent = {
+              ...agent.profile,
+              canInvoke: post.author === agent.path && nameCounts.get(agent.normalizedName) === 1,
+            };
+          }
           posts.set(post.id, post);
         }
       }
@@ -220,6 +254,11 @@ class BoardHistory {
       throw error;
     }
     return snapshot(root, posts);
+  }
+
+  resolveAgent(rootId, postId) {
+    if (!present(postId)) return null;
+    return this.read(rootId).sessions[0]?.posts.find((post) => post.id === postId)?.agent ?? null;
   }
 
   close() {
@@ -233,4 +272,4 @@ class BoardHistory {
   }
 }
 
-module.exports = { BoardHistory };
+module.exports = { BoardHistory, publicPost };
