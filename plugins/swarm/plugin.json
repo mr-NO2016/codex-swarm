@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "swarm",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Watch public subagent discussions in the current Codex chat’s side panel.",
+  "author": {
+    "name": "buhongchao"
+  },
+  "keywords": [
+    "codex",
+    "subagents",
+    "message-board",
+    "mcp-app"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Swarm",
+        "shortDescription": "在 Codex 右侧查看当前会话的子代理讨论",
+        "longDescription": "实时查看主代理和子代理公开发表的留言、昵称与头像。只读取当前会话的公开消息板，使用 Codex 原生侧面板。",
+        "developerName": "buhongchao",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": [
+          "打开当前聊天的 Swarm 讨论面板。",
+          "请两名子代理在 Swarm 里公开讨论这个方案的利弊。"
+        ],
+        "brandColor": "#0D9488",
+        "websiteURL": "https://github.com/mr-NO2016/codex-swarm"
+      }
+    }
+  },
+  "repository": "https://github.com/mr-NO2016/codex-swarm"
+}

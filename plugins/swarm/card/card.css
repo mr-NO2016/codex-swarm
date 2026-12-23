@@ -1,0 +1,312 @@
+/* 作者 buhongchao */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+#discussion {
+  --discussion-surface: var(--color-background-secondary, light-dark(#f7f7f7, #242424));
+  --discussion-hover: var(--color-background-tertiary, light-dark(#eeeeee, #2d2d2d));
+  --discussion-foreground: var(--color-text-primary, light-dark(#252525, #eeeeee));
+  --discussion-muted: var(--color-text-secondary, light-dark(#656565, #b4b4b4));
+  --discussion-border: var(--color-border-tertiary, light-dark(#e1e1e1, #3c3c3c));
+  --discussion-focus: var(--color-ring-primary, light-dark(#245ca3, #95b8f5));
+  --discussion-avatar-size: 22px;
+  --discussion-inset: 12px;
+  --discussion-entry-gap: 9px;
+
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 27rem;
+  overflow: hidden;
+  border: 1px solid var(--discussion-border);
+  border-radius: var(--border-radius-lg, 13px);
+  background: var(--discussion-surface);
+  color: var(--discussion-foreground);
+  font: 13px/1.45 var(--font-sans, system-ui, "Microsoft YaHei UI", sans-serif);
+}
+
+#discussion *,
+#discussion *::before,
+#discussion *::after {
+  box-sizing: border-box;
+}
+
+#discussion [hidden] {
+  display: none;
+}
+
+#discussion :focus-visible {
+  outline: 2px solid var(--discussion-focus);
+  outline-offset: -2px;
+}
+
+#discussion .discussion__heading {
+  margin: 0;
+  font: inherit;
+}
+
+#discussion .discussion__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 39px;
+  padding: 7px var(--discussion-inset);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+}
+
+#discussion .discussion__toggle:hover {
+  background: var(--discussion-hover);
+}
+
+#discussion .discussion__icon {
+  position: relative;
+  flex: 0 0 17px;
+  block-size: 17px;
+  color: var(--discussion-muted);
+}
+
+#discussion .discussion__icon::before,
+#discussion .discussion__icon::after {
+  position: absolute;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: var(--discussion-surface);
+  content: "";
+}
+
+#discussion .discussion__icon::before {
+  inset: 6px 1px 2px 5px;
+}
+
+#discussion .discussion__icon::after {
+  inset: 2px 4px 6px 0;
+}
+
+#discussion .discussion__toggle:hover .discussion__icon::after,
+#discussion .discussion__toggle:hover .discussion__icon::before {
+  background: var(--discussion-hover);
+}
+
+#discussion .discussion__count {
+  margin-inline-start: auto;
+  color: var(--discussion-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#discussion .discussion__chevron {
+  display: grid;
+  flex: 0 0 14px;
+  block-size: 14px;
+  place-items: center;
+  color: var(--discussion-muted);
+}
+
+#discussion .discussion__count[hidden] + .discussion__chevron {
+  margin-inline-start: auto;
+}
+
+#discussion .discussion__chevron::before {
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: -2px;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: rotate(45deg);
+  content: "";
+}
+
+#discussion .discussion__toggle[aria-expanded="true"] .discussion__chevron::before {
+  margin-block-start: 2px;
+  transform: rotate(225deg);
+}
+
+#discussion .discussion__status {
+  margin: 0;
+  padding: 1px var(--discussion-inset) 12px;
+  color: var(--discussion-muted);
+}
+
+#discussion .discussion__history {
+  padding: 0 var(--discussion-inset) 2px
+    calc(var(--discussion-inset) + var(--discussion-avatar-size) + var(--discussion-entry-gap));
+  color: var(--discussion-muted);
+  font-size: 11px;
+}
+
+#discussion .discussion__entries {
+  max-block-size: 25rem;
+  margin: 0;
+  padding: 0 var(--discussion-inset) 3px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+#discussion .discussion__entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--discussion-avatar-size) minmax(0, 1fr);
+  gap: var(--discussion-entry-gap);
+  padding-block: 5px 8px;
+}
+
+#discussion .discussion__entry:not(:last-child)::after {
+  position: absolute;
+  inset-inline-start: calc((var(--discussion-avatar-size) - 1px) / 2);
+  inset-block: calc(7px + var(--discussion-avatar-size)) -3px;
+  inline-size: 1px;
+  background: var(--discussion-border);
+  content: "";
+}
+
+#discussion .discussion__avatar {
+  display: grid;
+  inline-size: var(--discussion-avatar-size);
+  block-size: var(--discussion-avatar-size);
+  place-items: center;
+  border-radius: 50%;
+  background: light-dark(#e0ebfa, #2e4362);
+  color: light-dark(#335688, #c4dbff);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+#discussion .discussion__avatar[data-native] {
+  background: transparent;
+  border-radius: 0;
+}
+#discussion .discussion__avatar img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+#discussion .discussion__avatar .discussion__glyph--dark {
+  display: none;
+}
+:root[data-theme="dark"] #discussion .discussion__avatar .discussion__glyph--dark {
+  display: block;
+}
+:root[data-theme="dark"] #discussion .discussion__avatar .discussion__glyph--light {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #discussion .discussion__avatar .discussion__glyph--dark {
+    display: block;
+  }
+  :root:not([data-theme="light"]) #discussion .discussion__avatar .discussion__glyph--light {
+    display: none;
+  }
+}
+#discussion .discussion__nickname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--discussion-muted);
+}
+
+#discussion .discussion__message {
+  min-inline-size: 0;
+}
+
+#discussion .discussion__byline {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-block-size: 19px;
+  padding-block-start: 1px;
+}
+
+#discussion .discussion__author {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#discussion .discussion__time {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--discussion-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#discussion .discussion__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The panel has its own viewport. Keep controls in view as messages scroll. */
+html[data-layout="panel"],
+html[data-layout="panel"] body {
+  block-size: 100%;
+  overflow: hidden;
+}
+html[data-layout="panel"] #discussion {
+  --discussion-surface: var(--color-background-primary, light-dark(#ffffff, #191919));
+  --discussion-inset: clamp(12px, 3.5vw, 20px);
+  display: flex;
+  flex-direction: column;
+  max-inline-size: none;
+  block-size: 100%;
+  border: none;
+  border-radius: 0;
+  line-height: 1.55;
+}
+html[data-layout="panel"] .discussion__heading {
+  flex: none;
+  border-block-end: 1px solid var(--discussion-border);
+}
+html[data-layout="panel"] #discussion-panel {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  flex: 1;
+  padding-block-start: 8px;
+}
+html[data-layout="panel"] #discussion-panel[hidden] {
+  display: none;
+}
+html[data-layout="panel"] #discussion .discussion__entries {
+  flex: 1;
+  min-block-size: 0;
+  max-block-size: none;
+  padding-block-end: 12px;
+}
+html[data-layout="panel"] #discussion .discussion__entry {
+  padding-block: 7px 10px;
+}

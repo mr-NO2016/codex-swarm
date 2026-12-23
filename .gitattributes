@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+plugins/swarm/card/bridge.bundle.js linguist-generated=true -whitespace
+plugins/swarm/card/sdk.mjs linguist-generated=true -whitespace

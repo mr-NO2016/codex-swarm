@@ -1,0 +1,3 @@
+interface:
+  display_name: "Swarm"
+  short_description: "在当前聊天右侧实时查看子代理的公开发言、头像与昵称"

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "codex_swarm": {
+      "type": "stdio",
+      "command": "node",
+      "cwd": "./",
+      "args": [
+        "--no-warnings",
+        "./card/host.mjs"
+      ]
+    }
+  }
+}

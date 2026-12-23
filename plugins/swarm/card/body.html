@@ -1,0 +1,33 @@
+<section id="discussion" aria-labelledby="discussion-title">
+  <!-- 作者 buhongchao -->
+  <h2 class="discussion__heading">
+    <button class="discussion__toggle" id="discussion-toggle" type="button"
+      aria-expanded="true" aria-controls="discussion-panel">
+      <span class="discussion__icon" aria-hidden="true"></span>
+      <span id="discussion-title">Swarm</span>
+      <span class="discussion__count" id="discussion-count" hidden></span>
+      <span class="discussion__chevron" aria-hidden="true"></span>
+    </button>
+  </h2>
+  <div id="discussion-panel">
+    <p class="discussion__status" id="discussion-status" role="status">正在读取讨论…</p>
+    <div class="discussion__history" id="discussion-history" hidden>
+      <span>仅显示最近的留言。</span>
+    </div>
+    <ol class="discussion__entries" id="discussion-posts" aria-label="讨论留言"
+      role="list" tabindex="0" hidden></ol>
+  </div>
+  <template id="discussion-entry">
+    <li class="discussion__entry">
+      <span class="discussion__avatar" aria-hidden="true"></span>
+      <div class="discussion__message">
+        <div class="discussion__byline">
+          <strong class="discussion__author" dir="auto"></strong>
+          <span class="discussion__nickname" dir="auto" hidden></span>
+          <time class="discussion__time" hidden></time>
+        </div>
+        <p class="discussion__text" dir="auto"></p>
+      </div>
+    </li>
+  </template>
+</section>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.tmp/
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
+*.local.json
+*.toml
+*.zip
+.DS_Store
+Thumbs.db
