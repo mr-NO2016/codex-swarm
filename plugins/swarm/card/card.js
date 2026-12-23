@@ -9,6 +9,15 @@
     unbound: '这段聊天暂未连接讨论板。',
     offline: '暂时无法读取讨论，正在重试。',
   };
+  const agentOpenMessages = new Map([
+    ['unconfirmed', '尚未确认打开子智能体，请查看 Codex 当前界面。'],
+    ['missing', '请先展开主聊天中的智能体活动，再点击子代理头像或姓名。'],
+    ['ambiguous', 'Codex 中有多个匹配的子智能体，无法确定要打开哪一个。'],
+    ['unavailable', '暂时无法打开子智能体，请稍后再试。'],
+    ['unsupported', '当前环境无法从 Swarm 打开 Codex 子智能体。'],
+    ['stale', '子智能体信息已更新，请在讨论板刷新后再点击。'],
+    ['blocked', '本次打开请求已被拦截，请重新点击子代理头像或姓名。'],
+  ]);
 
   const card = document.getElementById('discussion');
   const toggle = card.querySelector('#discussion-toggle');
@@ -18,118 +27,52 @@
   const history = card.querySelector('#discussion-history');
   const entries = card.querySelector('#discussion-posts');
   const template = card.querySelector('#discussion-entry');
-  const detail = card.querySelector('#agent-detail');
-  const back = card.querySelector('#agent-back');
-  const older = card.querySelector('#agent-older');
-  const reload = card.querySelector('#agent-reload');
-  const detailItems = card.querySelector('#agent-items');
-  const info = card.querySelector('#agent-info');
   const notice = card.querySelector('#agent-notice');
-  let selection = null, pending = false, request = 0;
+  let openingAgent = false;
+  let queuedDiscussion = null;
+  let agentOpenError = '';
 
-  function renderActivity(items, prepend) {
-    const fragment = document.createDocumentFragment();
-    let group, summary, count;
-    for (const item of items) {
-      const body = document.createElement('p');
-      body.textContent = item.text;
-      if (item.kind === 'tool') {
-        if (!group) {
-          group = document.createElement('details');
-          summary = document.createElement('summary');
-          count = 0;
-          group.append(summary);
-          fragment.append(group);
-        }
-        summary.textContent = '工具活动 · ' + (++count);
-        group.append(body);
-        continue;
-      }
-      group = null;
-      const entry = document.createElement('article');
-      const label = document.createElement('small');
-      label.textContent = ({answer: '最终回复', update: '进展', post: '公开留言'})[item.kind] || '活动';
-      entry.append(label, body);
-      fragment.append(entry);
-    }
-    if (prepend) detailItems.prepend(fragment);
-    else detailItems.replaceChildren(fragment);
+  function showAgentNotice() {
+    const hasLegacyAgent = posts.some(post => post.author !== '/root' && post.agent && !post.agent.threadId);
+    const message = agentOpenError || (hasLegacyAgent ? '当前有子代理缺少会话标识，请重启 Codex 加载新版 Swarm。' : '');
+    setText(notice, message);
+    notice.hidden = !message;
   }
 
-  async function openAgent(row, action) {
-    const agent = row.post.agent;
-    if (pending || !agent?.threadId) return;
-    const first = action === 'open';
-    if (!first && selection?.agentId !== agent.threadId) {
-      detailItems.replaceChildren();
-      info.textContent = '该留言的发帖人已经变化，请返回讨论板重新选择。';
-      return;
-    }
-    const prepend = action === 'older';
-    const stamp = ++request;
+  async function openAgent(row) {
     const button = row.person;
-    const args = { postId: row.post.id, agentId: agent.threadId };
-    pending = true;
-    older.disabled = reload.disabled = true;
-    const message = first ? notice : info;
-    message.hidden = false;
-    message.textContent = first ? '正在打开 ' + agent.displayName + '…' : '正在读取…';
+    if (openingAgent || button.disabled) return;
+
+    const { id: postId, agent: { threadId: agentId } } = row.post;
     const originalLabel = button.getAttribute('aria-label');
+    openingAgent = true;
+    agentOpenError = '';
+    notice.hidden = true;
     try {
-      if (prepend) args.before = selection.nextBefore;
-      if (first && agent.canInvoke && window.crypto?.getRandomValues) {
-        args.click = Array.from(window.crypto.getRandomValues(new Uint8Array(16)),
-          n => n.toString(16).padStart(2, '0')).join('');
-        button.setAttribute('aria-label', 'Swarm ' + args.click);
-        button.setAttribute('aria-busy', 'true');
-        button.focus({ preventScroll: true });
+      const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+      const click = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+      button.setAttribute('aria-label', 'Swarm ' + click);
+      button.setAttribute('data-opening', '');
+      button.focus({ preventScroll: true });
+      const result = await window.openSwarmAgent({ postId, agentId, click });
+      if (result?.state !== 'opened') {
+        agentOpenError = agentOpenMessages.get(result?.state) ?? agentOpenMessages.get('unconfirmed');
       }
-      const result = await window.openSwarmAgent(args);
-      if (stamp !== request) return;
-      if (result?.state === 'invoked') { notice.hidden = true; return; }
-      if (result?.state !== 'detail' || !Array.isArray(result.items)) {
-        message.textContent = '无法确认发帖会话或读取其记录，请刷新后再试。';
-        return;
-      }
-      if (first) {
-        const avatar = row.avatar.cloneNode(true);
-        avatar.id = 'agent-avatar';
-        card.querySelector('#agent-avatar').replaceWith(avatar);
-        card.querySelector('#agent-name').textContent = agent.displayName;
-        card.querySelector('#agent-name').title = row.post.author;
-        card.querySelector('#agent-nick').textContent = row.nickname.hidden ? '' : agent.nickname;
-        notice.hidden = true;
-        detail.hidden = false;
-      }
-      selection = { row, agentId: agent.threadId, nextBefore: result.nextBefore };
-      older.hidden = result.nextBefore == null;
-      info.textContent = 'Swarm · 当前未定位到原生按钮，以下为该子智能体的本地记录。';
-      if (!result.items.length && !prepend) info.textContent += ' 暂无可显示的记录。';
-      renderActivity(result.items, prepend);
-      if (!prepend) card.querySelector('#agent-log').scrollTop = 0;
-      if (first) back.focus({ preventScroll: true });
     } catch {
-      if (stamp === request) message.textContent = '暂时无法打开子智能体。刚更新 Swarm 时，请重启 Codex 后再试。';
+      agentOpenError = agentOpenMessages.get('unavailable');
     } finally {
-      if (args.click) {
-        button.removeAttribute('aria-busy');
-        button.setAttribute('aria-label', originalLabel);
+      button.removeAttribute('data-opening');
+      button.setAttribute('aria-label', originalLabel);
+      openingAgent = false;
+      if (queuedDiscussion) {
+        const data = queuedDiscussion;
+        queuedDiscussion = null;
+        window.renderDiscussion(data);
+      } else {
+        showAgentNotice();
       }
-      if (stamp === request) { pending = false; older.disabled = reload.disabled = false; }
     }
   }
-
-  back.addEventListener('click', () => {
-    request++;
-    pending = false;
-    detail.hidden = true;
-    detailItems.replaceChildren();
-    selection?.row.person.focus({preventScroll: true});
-    selection = null;
-  });
-  reload.addEventListener('click', () => selection && openAgent(selection.row, 'reload'));
-  older.addEventListener('click', () => selection && openAgent(selection.row, 'older'));
-  detail.addEventListener('keydown', e => { if (e.key === 'Escape') back.click(); });
 
   const timeOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
   const clockTime = new Intl.DateTimeFormat('zh-CN', timeOptions);
@@ -165,7 +108,7 @@
     if (row.identity !== signature) {
       row.identity = signature;
       row.person.disabled = isRoot || !profile?.threadId;
-      const label = row.person.disabled ? name : '查看子智能体 ' + name;
+      const label = row.person.disabled ? name : '打开子智能体 ' + name;
       row.person.setAttribute('aria-label', label);
       row.person.title = row.person.disabled ? post.author : label + ' · ' + post.author;
       row.author.title = post.author;
@@ -236,9 +179,7 @@
           time: element.querySelector('.discussion__time'),
           text: element.querySelector('.discussion__text'),
         };
-        row.person.addEventListener('click', () => {
-          if (!row.person.disabled) openAgent(row, 'open');
-        });
+        row.person.addEventListener('click', () => openAgent(row));
         rows.set(post.id, row);
       }
       updateRow(row, post, today);
@@ -290,6 +231,12 @@
   });
 
   window.renderDiscussion = function renderDiscussion(data) {
+    // Keep the clicked button mounted with its temporary accessible name until Codex responds.
+    if (openingAgent) {
+      queuedDiscussion = data;
+      return;
+    }
+
     const position = capturePosition();
     if (position) savedPosition = position;
 
@@ -297,10 +244,7 @@
     const nextPosts = canShowPosts && Array.isArray(data.posts) ? data.posts : [];
     const followedNewPost = (position?.atEnd || !posts.length) && nextPosts.at(-1)?.id !== posts.at(-1)?.id;
     posts = nextPosts;
-    if (!pending && !selection && posts.some(post => post.agent && !post.agent.threadId)) {
-      notice.hidden = false;
-      notice.textContent = '当前聊天仍在用旧版 Swarm 服务，重启 Codex 后可点击子代理查看详情。';
-    } else if (!pending && !selection) notice.hidden = true;
+    showAgentNotice();
     hasMore = data.hasMore === true;
     if (!posts.length && data.state !== 'offline') savedPosition = null;
 

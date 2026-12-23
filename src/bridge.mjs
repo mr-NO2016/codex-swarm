@@ -1,7 +1,7 @@
 // Author: buhongchao
 import { App, applyHostStyleVariables, applyDocumentTheme } from '@modelcontextprotocol/ext-apps';
 const app = new App(
-  { name: 'codex_swarm', version: '0.3.0' },
+  { name: 'codex_swarm', version: '0.3.1' },
   { availableDisplayModes: ['fullscreen'] },
   { autoResize: false }
 );

@@ -43,6 +43,8 @@ test('only the host thread selects the live public feed and the desktop reuses i
     assert.deepEqual(resource._meta['openai/ui'].availableDisplayModes, ['fullscreen']);
     assert.deepEqual(resource._meta.ui.csp, { connectDomains: [], resourceDomains: [] });
     assert(resource.text.includes('data-layout="panel"'));
+    assert(!resource.text.includes('id="agent-detail"'));
+    assert(!resource.text.includes('id="agent-items"'));
     assert(!resource.text.includes('Synthetic post'));
     const call = (threadId, name = 'show_discussion', args = {}) =>
       client.callTool({ name, arguments: args, _meta: { threadId } });
@@ -74,20 +76,23 @@ test('only the host thread selects the live public feed and the desktop reuses i
     assert.equal(after._meta.discussion.posts.find(p => p.id === 'reply').agent.threadId, child);
     db.item(child, {type: 'agentMessage', phase: 'final_answer', text: 'Agent visible result'}, 'agentMessage');
     db.item(other, {type: 'agentMessage', phase: 'final_answer', text: 'unrelated result'}, 'agentMessage');
-    const args = { postId: 'reply', agentId: child };
-    const opened = await call(root, 'open_agent', args);
-    assert.equal(opened.structuredContent.state, 'detail');
-    assert.equal(opened._meta.agentView.items.at(-1).text, 'Agent visible result');
-    assert.equal(opened._meta.agentView.items[0].kind, 'post');
-    assert(!JSON.stringify(opened).includes('unrelated result'));
-    assert(!JSON.stringify([opened.content, opened.structuredContent]).includes('Agent visible result'));
+    const args = { postId: 'reply', agentId: child, click: 'a'.repeat(32) };
+    const withoutClick = await call(root, 'open_agent', { postId: 'reply', agentId: child });
+    assert.equal(withoutClick.isError, true);
+    // A second, non-posting agent with the same label blocks native invocation.
+    db.thread(randomUUID(), { parent: root, agentPath: '/root/another/design' });
+    const collision = await call(root, 'open_agent', args);
+    assert.deepEqual(collision.structuredContent, {state: 'ambiguous'});
+    assert.deepEqual(collision._meta.agentView, {state: 'ambiguous'});
+    assert.deepEqual(collision.content, []);
     for (const [id, a] of [
       [root, {...args, agentId: other}], [other, args], [undefined, args],
       [child, args], [root, {...args, postId: 'first'}],
     ]) {
       const bad = await call(id, 'open_agent', a);
-      assert.equal(bad.structuredContent.state, 'unavailable');
+      assert(['stale','unavailable'].includes(bad.structuredContent.state));
       assert(!bad._meta.agentView.items);
+      assert(!JSON.stringify(bad).includes('Agent visible result'));
     }
     assert(before._meta[key]);
     assert.equal(before._meta[key], after._meta[key]);

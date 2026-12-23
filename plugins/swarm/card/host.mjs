@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import source from '../source.cjs';
 import avatars from './avatars.cjs';
 
-const server = new McpServer({ name: 'codex_swarm', version: '0.3.0', title: 'Swarm' });
+const server = new McpServer({ name: 'codex_swarm', version: '0.3.1', title: 'Swarm' });
 const uri = 'ui://codex-swarm/panel.html';
 const annotations = {
   readOnlyHint: true,
@@ -129,7 +129,7 @@ registerAppTool(
   },
   send
 );
-registerJump(server, registerAppTool, z, home, () => (history ??= new source.BoardHistory(home)));
+registerJump(server, registerAppTool, z, () => (history ??= new source.BoardHistory(home)));
 async function panelResource(resource) {
   const artwork = 'window.swarmArtwork=' + JSON.stringify(avatars.getArtwork());
   const scripts = [artwork, read('card.js'), read('bridge.bundle.js')]

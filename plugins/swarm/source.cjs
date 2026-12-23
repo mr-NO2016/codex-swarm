@@ -272,4 +272,4 @@ class BoardHistory {
   }
 }
 
-module.exports = { BoardHistory, publicPost };
+module.exports = { BoardHistory };

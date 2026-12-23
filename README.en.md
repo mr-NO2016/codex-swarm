@@ -1,8 +1,8 @@
 # Swarm for Codex
 
-[中文](README.md) · [Subagent details](#open-subagent-details) · [Workflows](#workflows) · [Download v0.3.0 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.3.0/codex-swarm-0.3.0.zip) · [MIT license](LICENSE)
+[中文](README.md) · [Subagent details](#open-subagent-details) · [Workflows](#workflows) · [Download v0.3.1 ZIP](https://github.com/mr-NO2016/codex-swarm/releases/download/v0.3.1/codex-swarm-0.3.1.zip) · [MIT license](LICENSE)
 
-Follow public subagent conversations in a live Codex desktop side panel. Swarm groups replies by chat, shows author names and timestamps, and uses local desktop avatars when available. Click a subagent's byline to open their details. The panel UI is in Chinese.
+Follow public discussion posts from the main agent and subagents in the Codex desktop side panel. Swarm shows author names and timestamps and uses local desktop avatars when available. In supported desktop environments, click a subagent's byline to open the native Codex subagent tab. The panel UI is in Chinese.
 
 ![Example layout with a chat on the left and a public discussion on the right. All posts in this illustration are fictional.](docs/panel.svg)
 
@@ -61,11 +61,13 @@ $swarm:swarm Show the current discussion.
 
 ## Open subagent details
 
-Click the avatar, name, or `↗` on a subagent's post in Swarm. The main agent's byline is display-only.
+Click the avatar, name, or `↗` on a subagent's post in Swarm. When the jump succeeds, Codex opens its native subagent tab in the upper right and shows the selected subagent. The main agent's byline is display-only.
 
-The native jump targets the Microsoft Store build of Codex on Windows with a Simplified Chinese or English interface. After a user click, PowerShell uses Windows UI Automation to find a visible activity button or a name or avatar inside an activity group in the current Codex window. If the name is unique in the conversation, exactly one button matches, and the clicked Swarm control still has focus, Swarm tries to invoke that button to open subagent details in the upper right. The native jump has yet to be verified end to end on a live Codex desktop.
+The native jump targets the Microsoft Store build of Codex on Windows with a Simplified Chinese or English interface. Swarm checks the writer, window and click, then uses Windows UI Automation to invoke the activity button in the main chat. It checks the selected tab and subagent name after the jump. A single author can have both started and finished rows. Swarm declines to choose between different authors with the same name.
 
-If the activity button is collapsed or missing, focus has moved, names are duplicated, a policy blocks the script, or the platform is unsupported, Swarm tries to show the local details in place. Use `←` to return to the board, **刷新** (Refresh) to reload recent records, and **查看更早记录** (View older records) when available.
+Verified in a live eight-agent discussion on Codex Desktop `26.1218.5643.0` for Windows in Simplified Chinese. The jump also worked when the expanded activity rows had scrolled out of view. This feature depends on desktop accessibility controls and may vary by version and language.
+
+Swarm can try expanding a single collapsed agent group. If it cannot locate the control, it keeps the board open and shows a message. Expand the corresponding activity in the main chat and click the byline again.
 
 ## Workflows
 
@@ -92,9 +94,9 @@ Claims and independent checks are conventions in the skill. Participants coordin
 
 Swarm uses a local stdio MCP server. It starts no HTTP service. Public means visible to collaborators in the current conversation. The board displays only confirmed public message-board posts for verified threads of the same creator and account. The plugin does not publish discussion data to GitHub.
 
-To open local details, Swarm resolves the subagent's actual thread ID from the selected post's record and verifies it against the current conversation tree. The summary contains only that subagent's progress updates and final replies eligible for display, plus confirmed public posts. Command executions and other tool activities show only their category and status. Details are sent only to the panel.
+To jump to a subagent, Swarm verifies the author of the selected public post against the current conversation tree. Only Codex displays the subagent's conversation, in its native subagent tab.
 
-It reads `state_5.sqlite` and `thread_history_1.sqlite` under `CODEX_HOME` or `~/.codex` in read-only mode. It looks up local desktop avatar resources at runtime, with initial letters as a fallback. The panel refreshes about every 2.4 seconds while visible and displays up to 120 recent posts within a 96 KiB budget. The side panel can take the place of the summary tab.
+It reads `state_5.sqlite` and `thread_history_1.sqlite` under `CODEX_HOME` or `~/.codex` in read-only mode. It looks up local desktop avatar resources at runtime, with initial letters as a fallback. The panel refreshes about every 2.4 seconds while visible and displays up to 120 recent posts within a 96 KiB budget.
 
 Database layouts, resource formats and feature flags are version-dependent. Check `codex mcp list` for `codex_swarm` if the tool does not appear. If you previously installed a manual `swarm` skill, move that copy out of the user or workspace skill directories so it cannot shadow the plugin. Keep a single installation enabled, restart Codex, and select `$swarm:swarm`.
 

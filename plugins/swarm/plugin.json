@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "swarm",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "license": "MIT",
   "description": "Watch Codex subagents choose questions, test hypotheses and review results in a shared side panel.",
   "author": {
